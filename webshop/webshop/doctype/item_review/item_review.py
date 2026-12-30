@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
@@ -8,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.contacts.doctype.contact.contact import get_contact_name
 from frappe.model.document import Document
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, get_email_address
 
 from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 	get_shopping_cart_settings,
@@ -87,7 +86,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 	reviews_per_rating = []
 	for i in range(1, 6):
 		count = frappe.db.get_all(
-			"Item Review", filters={"website_item": web_item, "rating": i/5}, fields=["count(*) as count"]
+			"Item Review", filters={"website_item": web_item, "rating": i / 5}, fields=["count(*) as count"]
 		)[0].count
 
 		percent = flt((count / rating_data.total or 1) * 100, 0) if count else 0
@@ -131,8 +130,7 @@ def get_customer(silent=False):
 	"""
 	silent: Return customer if exists else return nothing. Dont throw error.
 	"""
-	user = frappe.session.user
-	contact_name = get_contact_name(user)
+	contact_name = get_contact_name(get_email_address())
 	customer = None
 
 	if contact_name:
